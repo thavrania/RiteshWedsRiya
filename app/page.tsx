@@ -66,13 +66,30 @@ function ScratchCard() {
 
 export default function Home() {
   const [opened, setOpened] = useState(false);
-  return <main><div className="ambient ambient-one" /><div className="ambient ambient-two" /><AnimatePresence mode="wait">
+  const [musicOn, setMusicOn] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const petals = Array.from({ length: 18 }, (_, i) => i);
+  async function openInvitation() {
+    setOpened(true);
+    const audio = audioRef.current;
+    if (audio) {
+      try { await audio.play(); setMusicOn(true); } catch { setMusicOn(false); }
+    }
+  }
+  async function toggleMusic() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      try { await audio.play(); setMusicOn(true); } catch { setMusicOn(false); }
+    } else { audio.pause(); setMusicOn(false); }
+  }
+  return <main><audio ref={audioRef} src="/music/wedding-shehnai.mp3" loop preload="none" /><div className="ambient ambient-one" /><div className="ambient ambient-two" /><AnimatePresence mode="wait">
     {!opened ? <motion.section className="cover" key="cover" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.04 }} transition={{ duration: .7 }}>
       <div className="cover-frame"><div className="ornament">❧</div><span className="eyebrow">A WEDDING INVITATION</span><div className="ganesh">॥ श्री गणेशाय नमः ॥</div>
-        <div className="envelope" role="button" tabIndex={0} onClick={() => setOpened(true)} onKeyDown={(e) => e.key === "Enter" && setOpened(true)}><div className="envelope-back" /><div className="envelope-front" /><div className="envelope-flap" /><div className="wax-seal"><Heart size={22} fill="currentColor" /></div></div>
-        <h1 className="cover-names">Ritesh <i>&</i> Riya</h1><p className="cover-date">17 · 01 · 2027</p><button className="open-button" onClick={() => setOpened(true)}>OPEN YOUR INVITATION <ChevronDown size={15} /></button><div className="ornament bottom">❧</div>
+        <div className="envelope" role="button" tabIndex={0} onClick={openInvitation} onKeyDown={(e) => e.key === "Enter" && openInvitation()}><div className="envelope-back" /><div className="envelope-front" /><div className="envelope-flap" /><div className="wax-seal"><Heart size={22} fill="currentColor" /></div></div>
+        <h1 className="cover-names">Ritesh <i>&</i> Riya</h1><p className="cover-date">17 · 01 · 2027</p><button className="open-button" onClick={openInvitation}>OPEN YOUR INVITATION <ChevronDown size={15} /></button><div className="ornament bottom">❧</div>
       </div></motion.section> : <motion.div key="invitation" className="invitation" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8 }}>
-      <header className="topbar"><a href="#home" className="brand">R<span>&</span>R</a><nav><a href="#story">Invitation</a><a href="#events">Celebrations</a><a href="#venue">Venue</a></nav></header>
+      <div className="petal-layer" aria-hidden="true">{petals.map((n) => <span key={n} className="petal" style={{ left: `${(n * 37) % 100}%`, animationDelay: `${(n % 9) * -2.1}s`, animationDuration: `${13 + (n % 6) * 2}s`, opacity: 0.35 + (n % 4) * 0.12 }} />)}</div><button className="music-toggle" onClick={toggleMusic} aria-label={musicOn ? "Pause wedding music" : "Play wedding music"}><Music2 size={15} /> {musicOn ? "MUSIC ON" : "MUSIC OFF"}</button><header className="topbar"><a href="#home" className="brand">R<span>&</span>R</a><nav><a href="#story">Invitation</a><a href="#events">Celebrations</a><a href="#venue">Venue</a></nav></header>
       <section className="hero section" id="home"><div className="hero-flower flower-a">✿</div><div className="hero-flower flower-b">❀</div><span className="eyebrow">॥ श्री गणेशाय नमः ॥</span><p className="blessing">With the blessings of our beloved families</p><div className="hero-names"><span>Dr Ritesh</span><em>Weds</em><span>Riya</span></div><p className="hero-date">SUNDAY <b>·</b> 17 JANUARY 2027</p><div className="scroll-cue"><span>SCROLL TO EXPLORE</span><ChevronDown size={16} /></div></section>
       <section className="section intro" id="story"><div className="section-mark">✧</div><span className="eyebrow">WITH THE BLESSINGS OF OUR PARENTS</span><h2>Two families, <i>one beautiful beginning</i></h2>
         <div className="family-grid"><div className="family-card"><span className="family-kicker">THE GROOM</span><h3>Dr Ritesh</h3><p>Son of</p><strong>Mrs. Reemaben &<br />Kishanbhai Sundardas Gurnani</strong></div><div className="family-divider"><Heart size={25} /></div><div className="family-card"><span className="family-kicker">THE BRIDE</span><h3>Riya</h3><p>Daughter of</p><strong>Mrs. Sonalben &<br />Kishanbhai Trikamdas Lalwani</strong></div></div>
@@ -85,7 +102,7 @@ export default function Home() {
       </section>
       <section className="section venue-section" id="venue"><div className="venue-icon"><MapPin size={23} /></div><span className="eyebrow">JOIN US TO CELEBRATE</span><h2>Wedding <i>venue</i></h2><p className="muted">The venue and location details will be shared soon.</p><div className="venue-card"><div className="venue-map-art"><MapPin size={34} /><span>LOCATION TO BE ANNOUNCED</span></div><div className="venue-card-bottom"><strong>Wedding Venue</strong><span>Details coming soon</span></div></div></section>
       <section className="section closing"><div className="closing-ornament">❧</div><span className="eyebrow">YOUR PRESENCE IS OUR PRESENT</span><h2>Join us as we begin <i>our forever</i></h2><div className="closing-names">Dr Ritesh <span>&</span> Riya</div><p>17 January 2027</p><Heart className="closing-heart" size={19} fill="currentColor" /><small>MADE WITH LOVE · RITESH & RIYA</small></section>
-      <footer><span>Dr Ritesh & Riya</span><span>17 · 01 · 2027</span><button onClick={() => { setOpened(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}>BACK TO COVER ↑</button></footer>
+      <footer><span>Dr Ritesh & Riya</span><span>17 · 01 · 2027</span><button onClick={() => { if (audioRef.current) audioRef.current.pause(); setMusicOn(false); setOpened(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}>BACK TO COVER ↑</button></footer>
     </motion.div>}
   </AnimatePresence></main>;
 }
