@@ -2,16 +2,63 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, MapPin, CalendarDays, Music2, ChevronDown } from "lucide-react";
+import { Heart, MapPin, Music2, ChevronDown } from "lucide-react";
 
 const WEDDING_DATE = new Date("2027-01-17T14:00:00+05:30");
 const CONTACT_NUMBER = "8866623024";
 const VENUE_MAP_URL = "https://www.google.com/maps/search/?api=1&query=The+Champasik+Regency+Pithadiya+Jetpur";
 
+const VENUE_ADDRESS = "The Champasik Regency, Rajkot Highway, Near Pithadiya Toll Plaza, Pithadiya, Jetpur - 360370";
+const DIRECTIONS_URL = "https://www.google.com/maps/search/?api=1&query=21.7979647,70.651777";
+const HEART_PATH = "M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.03L12 21.35Z";
+
+const SAT = { date: "16th January, 2027", day: "SATURDAY" };
+const SUN = { date: "17th January, 2027", day: "SUNDAY" };
 const EVENTS = [
-  { day: "Saturday, 16 January 2027", items: [["Pallav", "7:30 AM"], ["Saatson Ghadi", "9:00 AM"], ["Haldi Ceremony", "11:30 AM"], ["Bherana Saheb Sangeet", "6:00 PM"], ["Bhojan (Dinner)", "8:30 PM"]] },
-  { day: "Sunday, 17 January 2027", items: [["Dikh", "10:00 AM"], ["Jan Prasthan", "11:00 AM"], ["Hast Melap", "2:00 PM"]] }
-] as const;
+  { title: "Pallav", time: "07:30 AM", ...SAT },
+  { title: "Saatson Ghadi", time: "09:00 AM", ...SAT },
+  { title: "Haldi Ceremony", time: "11:30 AM", ...SAT },
+  { title: "Bherana Saheb Sangeet", time: "06:00 PM", ...SAT },
+  { title: "Bhojan (Dinner)", time: "08:30 PM", ...SAT },
+  { title: "Dikh", time: "10:00 AM", ...SUN },
+  { title: "Jan Prasthan", time: "11:00 AM", ...SUN },
+  { title: "Hast Melap", time: "02:00 PM", ...SUN }
+];
+
+function Timeline() {
+  const lineRef = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  useEffect(() => {
+    function update() {
+      const line = lineRef.current;
+      const fill = fillRef.current;
+      const lastDot = itemRefs.current[EVENTS.length - 1]?.querySelector<HTMLElement>(".timeline-dot");
+      if (!line || !fill) return;
+      if (lastDot && line.parentElement) {
+        const parentTop = line.parentElement.getBoundingClientRect().top;
+        const dotCenter = lastDot.getBoundingClientRect().top - parentTop + lastDot.offsetHeight / 2;
+        line.style.bottom = `${line.parentElement.offsetHeight - dotCenter}px`;
+      }
+      const lr = line.getBoundingClientRect();
+      fill.style.height = `${Math.min(Math.max(window.innerHeight * 0.6 - lr.top, 0), lr.height)}px`;
+      itemRefs.current.forEach((item) => {
+        const dot = item?.querySelector<HTMLElement>(".timeline-dot");
+        if (item && dot) item.classList.toggle("reached", dot.getBoundingClientRect().top + dot.offsetHeight / 2 <= window.innerHeight * 0.6);
+      });
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+  }, []);
+  return <div className="timeline"><div className="timeline-line" ref={lineRef}><div className="timeline-line-fill" ref={fillRef} /></div>
+    {EVENTS.map((event, i) => <div key={event.title} ref={(el) => { itemRefs.current[i] = el; }} className={`timeline-item ${i === EVENTS.length - 1 ? "center" : i % 2 === 0 ? "right" : "left"}`}>
+      <div className="timeline-dot"><svg viewBox="0 0 24 24" width="22" height="22"><path d={HEART_PATH} fill="#fbf7ef" stroke="#b18a50" strokeWidth="1.8" strokeLinejoin="round" /></svg><svg className="heart-filled" viewBox="0 0 24 24" width="22" height="22"><path d={HEART_PATH} fill="#6e2636" /></svg></div>
+      <div className="tl-card"><div className="tl-top"><h3 className="tl-title">{event.title}</h3><span className="tl-time">{event.time}</span></div><div className="tl-date-row"><span className="tl-date">{event.date}</span><span className="tl-day">{event.day}</span></div></div>
+    </div>)}
+  </div>;
+}
 
 const PATERNAL_FAMILY = [
   "Late Shri Sundardas Basumal Gurnani",
@@ -122,8 +169,8 @@ export default function Home() {
       
       <section className="section scratch-section"><span className="eyebrow">A SPECIAL MESSAGE</span><h2>A little surprise <i>for you</i></h2><p className="muted">Use your finger or mouse to scratch and reveal.</p><ScratchCard /></section>
       <section className="section date-section"><span className="eyebrow">SAVE THE DATE</span><div className="date-ornament">✿</div><h2>Our forever begins</h2><div className="date-large">17 <span>JANUARY</span> 2027</div><p className="weekday">SUNDAY · HAST MELAP 2:00 PM</p><Countdown /><div className="date-foot">We look forward to celebrating with you</div></section>
-      <section className="section events-section" id="events">      <span className="eyebrow">JOYFUL CEREMONIES</span><h2>Wedding <i>celebrations</i></h2><p className="muted">We are looking forward to sharing these joyful moments with you.</p>
-              <div className="event-days">{EVENTS.map((event) => <div className="event-placeholder event-day" key={event.day}><div className="event-icon"><Music2 size={22} /></div><span className="family-kicker">EVENT SCHEDULE</span><h3>{event.day}</h3><ul className="event-list">{event.items.map(([name, time]) => <li key={name}><span>{name}</span><b>{time}</b></li>)}</ul><div className="event-date"><CalendarDays size={16} /> {event.day.split(", ")[1]}</div></div>)}</div>
+      <section className="section events-section" id="events"><span className="eyebrow">JOYFUL CEREMONIES</span><h2>Wedding <i>Celebrations</i></h2><p className="muted">We are looking forward to sharing these joyful moments with you.</p>
+              <Timeline />
       </section>
             <section className="section venue-section" id="venue"><div className="venue-icon"><MapPin size={23} /></div><span className="eyebrow">JOIN US TO CELEBRATE</span><h2>Wedding <i>venue</i></h2><p className="muted">On Sunday, 17 January 2027</p><div className="venue-card"><a className="venue-map-art" href={VENUE_MAP_URL} target="_blank" rel="noopener noreferrer"><MapPin size={34} /><span>VIEW ON GOOGLE MAPS</span></a><div className="venue-card-bottom"><strong>The Champasik Regency</strong><span>Rajkot Highway, Near Pithadiya Toll Plaza, Pithadiya, Jetpur - 360370</span></div></div></section>
             <section className="section rsvp-section" id="rsvp"><span className="eyebrow">A CORDIAL INVITATION FROM</span><h2>Mr. Kishanbhai Sundardas <i>Gurnani</i></h2><p className="muted">Gurnani Villa, Akshar Park, Behind Utsav Hotel, Junagadh Road, Jetpur</p><p className="firms">Kanaiya Traders <b>|</b> Swami Sales <b>|</b> Kanaiya Homeopathy</p><div className="rsvp-actions"><a href={`tel:+91${CONTACT_NUMBER}`}>RSVP · CALL {CONTACT_NUMBER}</a><a href={`https://wa.me/91${CONTACT_NUMBER}?text=${encodeURIComponent("Hello, we would love to attend the wedding of Dr. Ritesh & Riya on 17 January 2027.")}`} target="_blank" rel="noopener noreferrer">RSVP ON WHATSAPP</a></div></section>
