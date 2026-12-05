@@ -67,7 +67,7 @@ const PATERNAL_FAMILY = [
   "Smt. Jayshriben & Gordhandas Gurnani",
   "Smt. Poonamben & Hareshbhai Gurnani",
   "Smt. Reemaben & Kishanbhai Gurnani",
-  "Smt. Veenben & Himmatbhai Gurnani"
+  "Smt. Veenaben & Himmatbhai Gurnani"
 ];
 const MATERNAL_FAMILY = [
   "Late Shri Bhojrajbhai Lalchand Shamnani",
