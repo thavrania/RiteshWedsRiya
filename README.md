@@ -7,7 +7,7 @@ A responsive Next.js wedding invitation website, prepared for Vercel deployment.
 - Wedding names and family details
 - Countdown to 17 January 2027 (India time)
 - Scratch-to-reveal message
-- Event schedule and venue placeholders pending confirmation
+- Event schedule (16 & 17 January 2027), venue, family details and RSVP (call / WhatsApp)
 
 ## Run locally
 ```bash
@@ -18,5 +18,3 @@ Open http://localhost:3000.
 
 ## Deploy
 Import this repository into Vercel as a Next.js project and deploy with the default settings. The requested subdomain `riteshwedsriya.vercel.app` is subject to availability.
-
-The event schedule and venue are intentionally left as placeholders until confirmed.
